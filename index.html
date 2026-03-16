@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Note page (Saveable)</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 2rem;
+        background: #f3f4f6;
+      }
+      .container {
+        max-width: 900px;
+        margin: auto;
+        background: #ffffff;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      }
+      textarea {
+        width: 100%;
+        min-height: 320px;
+        padding: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        resize: vertical;
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+      .actions {
+        margin-top: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      button {
+        border: none;
+        background: #2563eb;
+        color: white;
+        border-radius: 8px;
+        padding: 0.7rem 1rem;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button.secondary { background: #6b7280; }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      .status { margin-top: 0.8rem; color: #065f46; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Saveable page</h1>
+      <p>Type notes below. You can save/load from browser storage, and export to a file.</p>
+      <textarea id="note" placeholder="Write your content here..."></textarea>
+      <div class="actions">
+        <button id="saveBtn">Save in Browser</button>
+        <button id="loadBtn" class="secondary">Load from Browser</button>
+        <button id="exportBtn" class="secondary">Export as File</button>
+        <button id="clearBtn" class="secondary">Clear</button>
+      </div>
+      <p class="status" id="status"></p>
+    </div>
+    <script>
+      const STORAGE_KEY = 'my-first-project-note';
+      const noteEl = document.getElementById('note');
+      const statusEl = document.getElementById('status');
+      const saveBtn = document.getElementById('saveBtn');
+      const loadBtn = document.getElementById('loadBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const clearBtn = document.getElementById('clearBtn');
+
+      function notify(message) {
+        statusEl.textContent = message;
+        setTimeout(() => {
+          if (statusEl.textContent === message) {
+            statusEl.textContent = '';
+          }
+        }, 2500);
+      }
+
+      saveBtn.addEventListener('click', () => {
+        const value = noteEl.value;
+        if (!value.trim()) {
+          notify('Nothing to save (please type something).');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEY, value);
+        notify('Saved to browser storage ✅');
+      });
+
+      loadBtn.addEventListener('click', () => {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (!stored) {
+          notify('No saved data found in browser storage.');
+          return;
+        }
+        noteEl.value = stored;
+        notify('Loaded from browser storage ✅');
+      });
+
+      clearBtn.addEventListener('click', () => {
+        noteEl.value = '';
+        localStorage.removeItem(STORAGE_KEY);
+        notify('Content cleared and storage key removed.');
+      });
+
+      exportBtn.addEventListener('click', () => {
+        const value = noteEl.value;
+        if (!value.trim()) {
+          notify('Nothing to export.');
+          return;
+        }
+        const blob = new Blob([value], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'my-note.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        notify('File exported ✅');
+      });
+
+      // optional: auto-load when opening page
+      window.addEventListener('DOMContentLoaded', () => {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          noteEl.value = stored;
+          notify('Auto-loaded saved data.');
+        }
+      });
+    </script>
+  </body>
+</html>
+
